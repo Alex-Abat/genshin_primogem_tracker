@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Genshin Primogem Tracker</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=1798178549">
+</head>
+<body>
+  <button id="themeToggle" class="theme-corner" type="button" aria-label="Тема: Авто" title="Тема: Авто">◐</button>
+  
+  <div class="app-shell">
+    <aside class="plan-panel panel">
+      <div class="plan-title-row">
+        <img src="/assets/goal.svg" alt="">
+        <h2 id="goalTitle">План не создан</h2>
+      </div>
+      <p id="goalDetail">Создайте план для начала отсчёта</p>
+      <div class="progress"><div id="goalBar"></div><span id="goalPercent">0%</span></div>
+      <div id="dayList" class="day-list"></div>
+      <div class="plan-actions">
+        <button id="goalEdit" class="primary">Создать / изменить план</button>
+        <button id="goalDelete" class="danger">Удалить</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="title-row">
+        <div class="header-left-actions">
+          <button id="addHomeScreen" class="primary" type="button" hidden>На экран</button>
+          <button id="historyToggle">История</button>
+        </div>
+        <div class="genshin-brand">
+          <img class="genshin-logo" src="/assets/genshin.svg?v=4" alt="Genshin">
+          <span class="genshin-brand-caption">PRIMOGEM TRACKER</span>
+        </div>
+      </header>
+
+      <section class="panel balance-panel">
+        <h2>Текущий баланс</h2>
+        <div class="balance-row">
+          <strong id="balanceValue">0</strong>
+          <img src="/assets/primogem.svg" alt="">
+        </div>
+        <div id="pullValue">0 целых круток</div>
+      </section>
+
+      <section class="balance-controls">
+        <div class="amount-field">
+          <label for="amount">Количество примогемов</label>
+          <input id="amount" type="number" min="1" max="999999" value="160">
+        </div>
+
+        <div class="balance-actions">
+          <button id="addBalance" class="primary">＋ Добавить</button>
+          <button id="spendBalance" class="danger">− Потратить</button>
+          <button id="exactBalance">Установить точный баланс</button>
+        </div>
+      </section>
+
+      <section class="panel rewards">
+        <h2>Быстрое получение</h2>
+        <div class="reward-grid">
+          <button data-name="Сундук (2 примогема)" data-amount="2"><b>🟤 Обычный / богатый сундук</b><small>2 примогема</small></button>
+          <button data-name="Сундук (5 примогемов)" data-amount="5"><b>🔶 Богатый / драгоценный / удивительный</b><small>5 примогемов</small></button>
+          <button data-name="Сундук (10 примогемов)" data-amount="10"><b>🔷 Драгоценный / роскошный</b><small>10 примогемов</small></button>
+          <button data-name="Сундук обелиска" data-amount="20"><b>🗿 Сундук обелиска</b><small>20 примогемов</small></button>
+          <button data-name="Усыпальница глубин" data-amount="40"><b>🏛️ Усыпальница глубин</b><small>40 примогемов</small></button>
+          <button data-name="Усыпальница глубин" data-amount="80"><b>🏛️ Усыпальница глубин</b><small>80 примогемов</small></button>
+          <button data-name="Точка телепорта" data-amount="5"><b>🌀 Точка телепорта</b><small>5 примогемов</small></button>
+          <button data-name="Обучение" data-amount="1"><b>📖 Обучение</b><small>1 примогем</small></button>
+        </div>
+        <div class="reward-group">
+          <h3>📜 Квесты</h3>
+          <div>
+            <button class="preset" data-name="Квест" data-amount="20">20</button>
+            <button class="preset" data-name="Квест" data-amount="30">30</button>
+            <button class="preset" data-name="Квест" data-amount="40">40</button>
+            <button class="preset" data-name="Квест" data-amount="60">60</button>
+            <button class="custom-reward" data-name="Квест" data-default="60">Другое</button>
+          </div>
+        </div>
+        <div class="reward-group">
+          <h3>🏆 Достижения</h3>
+          <div>
+            <button class="preset" data-name="Достижение" data-amount="5">5</button>
+            <button class="preset" data-name="Достижение" data-amount="10">10</button>
+            <button class="preset" data-name="Достижение" data-amount="20">20</button>
+            <button class="custom-reward" data-name="Достижение" data-default="20">Другое</button>
+          </div>
+        </div>
+      </section>
+      <div id="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="goalDialog">
+    <form id="goalForm" method="dialog">
+      <h2>План накоплений</h2>
+      <label>Цель, круток <input name="pulls" type="number" min="1" max="500" value="20" required></label>
+      <label>Количество дней <input name="days" type="number" min="1" max="31" value="7" required></label>
+      <label>Дата начала <input name="start" type="date" required></label>
+      <label>Распределение
+        <select name="mode">
+          <option value="random">Случайный с ограничением разброса</option>
+          <option value="equal">Равномерный</option>
+        </select>
+      </label>
+      <label>Разброс, % <input name="spread" type="number" min="0" max="30" value="10"></label>
+      <label class="checkbox"><input name="carry" type="checkbox" checked> Переносить недобор на оставшиеся дни</label>
+      <label class="checkbox"><input name="includeToday" type="checkbox" checked> Учитывать сегодняшние накопления</label>
+      <div class="dialog-actions"><button value="cancel">Отмена</button><button class="primary" id="saveGoal" value="save">Сохранить план</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog">
+    <div class="history-heading">
+      <div>
+        <h2>История операций</h2>
+        <p>Все изменения баланса в одном месте</p>
+      </div>
+      <button id="historyClose" class="history-close" type="button" aria-label="Закрыть" title="Закрыть">×</button>
+    </div>
+
+    <div class="history-summary">
+      <div class="history-stat received">
+        <span>Получено</span>
+        <strong id="historyReceived">+0</strong>
+      </div>
+      <div class="history-stat spent">
+        <span>Потрачено</span>
+        <strong id="historySpent">−0</strong>
+      </div>
+      <div class="history-stat count">
+        <span>Операций</span>
+        <strong id="historyCount">0</strong>
+      </div>
+    </div>
+
+
+    <div id="historyRows" class="history-list"></div>
+
+    <div class="dialog-actions backup-actions">
+      <button id="exportJson" type="button">Экспорт</button>
+      <button id="importJson" type="button">Импорт</button>
+      <button id="historyClear" class="danger" type="button">Очистить</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+
+  </dialog>
+  <script src="/storage.js?v=1798176443"></script>
+  <script src="/app.js?v=1798178996"></script>
+</body>
+</html>

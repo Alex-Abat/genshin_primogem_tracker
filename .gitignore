@@ -1,0 +1,24 @@
+# Bytecode и кеш Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+
+# Локальные настройки редакторов и IDE
+.vscode/
+.idea/
+
+# Файлы ОС
+.DS_Store
+Thumbs.db
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.temp
+
+
