@@ -18,7 +18,7 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     # Порт настраивается через переменную окружения PORT.
     port = int(os.getenv("PORT", "8080"))
-    # Сервер намеренно привязан к локальному интерфейсу.
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Genshin Primogem Tracker: http://127.0.0.1:{port}")
+    # В контейнере сервер должен слушать все сетевые интерфейсы.
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    print(f"Genshin Primogem Tracker: http://0.0.0.0:{port}")
     server.serve_forever()
